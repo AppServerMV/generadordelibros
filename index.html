@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Libros JSON</title>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b8cbc;
+            --light-color: #f5f7fa;
+            --dark-color: #2c3e50;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .github-auth-section, .form-section, .preview-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e0a800;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        
+        .btn-info {
+            background-color: #17a2b8;
+        }
+        
+        .btn-info:hover {
+            background-color: #138496;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        
+        .libro-item {
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+        }
+        
+        .libro-item h3 {
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        
+        .libro-item p {
+            margin-bottom: 5px;
+        }
+        
+        .json-output {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+        
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .status-message {
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .status-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .token-info {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .repo-details {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .auto-config {
+            background-color: #e7f3ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .file-upload-section {
+            background-color: #f8f9fa;
+            border: 2px dashed #ddd;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .file-upload-section.dragover {
+            border-color: var(--primary-color);
+            background-color: #e7f3ff;
+        }
+        
+        .tab-container {
+            margin-bottom: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            margin-right: 5px;
+        }
+        
+        .tab.active {
+            background-color: white;
+            border-color: #ddd;
+            border-bottom-color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .url-help {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .nivel-badge {
+            display: inline-block;
+            background-color: #6c757d;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin-right: 0;
+                margin-bottom: 5px;
+                border-radius: var(--border-radius);
+                border: 1px solid #ddd;
+            }
+            
+            .tab.active {
+                border-bottom: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Editor de Libros JSON</h1>
+            <p>Gestiona tus archivos JSON de libros en GitHub</p>
+        </header>
+
+        <div class="auto-config" id="auto-config">
+            <h3>✅ Configuración Detectada</h3>
+            <p><strong>Repositorio:</strong> <span id="detected-repo">...</span></p>
+            <p><strong>Archivo:</strong> <span id="detected-file">...</span></p>
+        </div>
+
+        <div class="tab-container">
+            <div class="tabs">
+                <div class="tab active" data-tab="github">Conexión GitHub</div>
+                <div class="tab" data-tab="upload">Cargar Archivo JSON</div>
+            </div>
+            
+            <div class="tab-content active" id="github-tab">
+                <section class="github-auth-section">
+                    <h2>Conexión con GitHub</h2>
+                    
+                    <div class="form-group">
+                        <label for="github-url">URL del archivo JSON en GitHub:</label>
+                        <input type="url" id="github-url" placeholder="https://github.com/usuario/repo/blob/main/archivo.json" value="https://github.com/AppServerMV/proyectos-app/blob/main/books.json">
+                        <div class="url-help">
+                            Ejemplo: https://github.com/miusuario/mirepo/blob/main/libros.json
+                        </div>
+                        <button class="btn btn-info" id="parse-url" style="margin-top: 10px;">Detectar Configuración</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="github-token">Token de acceso personal de GitHub:</label>
+                        <input type="password" id="github-token" placeholder="ghp_tuTokenDeGitHub">
+                        <div class="token-info">
+                            <a href="https://github.com/settings/tokens" target="_blank">Crear token aquí (necesitas permisos "repo")</a>
+                        </div>
+                    </div>
+                    
+                    <div class="repo-details" id="repo-details">
+                        <h3>Configuración Detectada</h3>
+                        <p><strong>Propietario:</strong> <span id="repo-owner">...</span></p>
+                        <p><strong>Repositorio:</strong> <span id="repo-name">...</span></p>
+                        <p><strong>Archivo:</strong> <span id="repo-file">...</span></p>
+                        <p><strong>Estado:</strong> <span id="connection-status">Desconectado</span></p>
+                        <p><strong>SHA actual:</strong> <span id="file-sha">No cargado</span></p>
+                        
+                        <div class="actions">
+                            <button class="btn" id="load-from-github">Cargar desde GitHub</button>
+                            <button class="btn btn-success" id="save-to-github">Guardar en GitHub</button>
+                            <button class="btn btn-info" id="test-connection">Probar Conexión</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <div class="tab-content" id="upload-tab">
+                <section class="file-upload-section">
+                    <h2>📁 Cargar Archivo JSON Local</h2>
+                    <p>Arrastra un archivo JSON aquí o haz clic para seleccionar</p>
+                    <input type="file" id="file-input" accept=".json" style="display: none;">
+                    <button class="btn btn-info" id="select-file">Seleccionar Archivo</button>
+                    <div id="file-info" style="margin-top: 10px;"></div>
+                </section>
+            </div>
+        </div>
+        
+        <div id="status-message" class="status-message"></div>
+        
+        <div class="main-content">
+            <section class="form-section">
+                <h2>Agregar/Editar Libro</h2>
+                <form id="libro-form">
+                    <input type="hidden" id="edit-index">
+                    
+                    <div class="form-group">
+                        <label for="id">ID:</label>
+                        <input type="number" id="id" required min="1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nivel">Nivel:</label>
+                        <input type="text" id="nivel" required placeholder="Ej: Nivel 1, Básico, Intermedio">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="titulo">Título:</label>
+                        <input type="text" id="titulo" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="descripcion">Descripción:</label>
+                        <textarea id="descripcion" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="archivo">Archivo PDF:</label>
+                        <input type="text" id="archivo" required placeholder="Ej: nivel1.pdf">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="preview">Imagen de vista previa:</label>
+                        <input type="text" id="preview" required placeholder="Ej: preview_nivel1.png">
+                    </div>
+                    
+                    <div class="actions">
+                        <button type="submit" class="btn" id="submit-btn">Agregar Libro</button>
+                        <button type="button" class="btn btn-warning" id="cancel-edit" style="display: none;">Cancelar Edición</button>
+                    </div>
+                </form>
+            </section>
+            
+            <section class="preview-section">
+                <h2>Libros</h2>
+                <div id="libros-list">
+                    <p>No hay libros cargados. Usa una de las opciones de arriba para cargar datos.</p>
+                </div>
+                
+                <h3>JSON Resultante</h3>
+                <div class="json-output" id="json-output">
+                    []
+                </div>
+                
+                <div class="actions">
+                    <button class="btn" id="copy-json">Copiar JSON</button>
+                    <button class="btn btn-success" id="download-json">Descargar JSON</button>
+                    <button class="btn btn-info" id="clear-data">Limpiar Todo</button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let libros = [];
+        let isEditing = false;
+        let currentEditIndex = null;
+        let githubToken = '';
+        let currentFileSha = '';
+        let CONFIG = {
+            owner: '',
+            repo: '',
+            filePath: ''
+        };
+
+        // Hacer las funciones globales para que los botones puedan acceder a ellas
+        window.editLibro = function(index) {
+            const libro = libros[index];
+            if (!libro) return;
+            
+            // Llenar el formulario con los datos del libro
+            document.getElementById('edit-index').value = index;
+            document.getElementById('id').value = libro.id || '';
+            document.getElementById('nivel').value = libro.nivel || '';
+            document.getElementById('titulo').value = libro.titulo || '';
+            document.getElementById('descripcion').value = libro.descripcion || '';
+            document.getElementById('archivo').value = libro.archivo || '';
+            document.getElementById('preview').value = libro.preview || '';
+            
+            // Cambiar a modo edición
+            isEditing = true;
+            currentEditIndex = index;
+            document.getElementById('submit-btn').textContent = 'Actualizar Libro';
+            document.getElementById('cancel-edit').style.display = 'inline-block';
+            
+            showStatus('Editando libro. Haz los cambios y presiona "Actualizar Libro"', 'success');
+        };
+
+        window.deleteLibro = function(index) {
+            if (confirm('¿Estás seguro de que quieres eliminar este libro?')) {
+                libros.splice(index, 1);
+                renderLibros();
+                updateJsonOutput();
+                showStatus('Libro eliminado correctamente', 'success');
+            }
+        };
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar el evento del formulario
+            document.getElementById('libro-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (isEditing) {
+                    updateLibro();
+                } else {
+                    addLibro();
+                }
+            });
+            
+            // Configurar pestañas
+            setupTabs();
+            
+            // Configurar eventos de archivos
+            setupFileUpload();
+            
+            // Configurar el botón de parsear URL
+            document.getElementById('parse-url').addEventListener('click', parseGitHubUrl);
+            
+            // Configurar el botón de cargar desde GitHub
+            document.getElementById('load-from-github').addEventListener('click', loadFromGitHub);
+            
+            // Configurar el botón de guardar en GitHub
+            document.getElementById('save-to-github').addEventListener('click', saveToGitHub);
+            
+            // Configurar el botón de probar conexión
+            document.getElementById('test-connection').addEventListener('click', testConnection);
+            
+            // Configurar el botón de copiar
+            document.getElementById('copy-json').addEventListener('click', copyJsonToClipboard);
+            
+            // Configurar el botón de descargar
+            document.getElementById('download-json').addEventListener('click', downloadJson);
+            
+            // Configurar el botón de limpiar
+            document.getElementById('clear-data').addEventListener('click', clearAllData);
+            
+            // Configurar el botón de cancelar edición
+            document.getElementById('cancel-edit').addEventListener('click', cancelEdit);
+            
+            // Intentar cargar configuración desde localStorage
+            loadSavedConfig();
+            
+            // Configurar URL por defecto
+            document.getElementById('github-url').value = 'https://github.com/AppServerMV/proyectos-app/blob/main/books.json';
+        });
+
+        // Parsear URL de GitHub
+        function parseGitHubUrl() {
+            const url = document.getElementById('github-url').value.trim();
+            
+            if (!url) {
+                showStatus('Por favor, ingresa una URL de GitHub', 'error');
+                return;
+            }
+            
+            try {
+                // Patrón para URLs de GitHub
+                const pattern = /https:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/([^\/]+)\/(.+)/;
+                const match = url.match(pattern);
+                
+                if (!match) {
+                    throw new Error('URL de GitHub no válida. Debe ser: https://github.com/usuario/repo/blob/rama/archivo.json');
+                }
+                
+                const [, owner, repo, branch, filePath] = match;
+                
+                // Actualizar configuración
+                CONFIG = {
+                    owner: owner,
+                    repo: repo,
+                    filePath: filePath,
+                    branch: branch
+                };
+                
+                // Mostrar detalles detectados
+                document.getElementById('repo-owner').textContent = owner;
+                document.getElementById('repo-name').textContent = repo;
+                document.getElementById('repo-file').textContent = filePath;
+                document.getElementById('repo-details').style.display = 'block';
+                
+                // Mostrar configuración automática
+                document.getElementById('detected-repo').textContent = `${owner}/${repo}`;
+                document.getElementById('detected-file').textContent = filePath;
+                document.getElementById('auto-config').style.display = 'block';
+                
+                // Guardar configuración
+                saveConfig();
+                
+                showStatus(`✅ Configuración detectada: ${owner}/${repo}/${filePath}`, 'success');
+                
+            } catch (error) {
+                showStatus(`Error al parsear URL: ${error.message}`, 'error');
+            }
+        }
+
+        // Configurar pestañas
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remover clase active de todas las pestañas
+                    tabs.forEach(t => t.classList.remove('active'));
+                    // Agregar clase active a la pestaña clickeada
+                    this.classList.add('active');
+                    
+                    // Ocultar todos los contenidos
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Mostrar el contenido correspondiente
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+        }
+
+        // Configurar carga de archivos
+        function setupFileUpload() {
+            const fileInput = document.getElementById('file-input');
+            const selectFileBtn = document.getElementById('select-file');
+            const fileUploadSection = document.querySelector('.file-upload-section');
+            
+            // Botón para seleccionar archivo
+            selectFileBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // Cambio en el input de archivo
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    handleFileUpload(e.target.files[0]);
+                }
+            });
+            
+            // Drag and drop
+            fileUploadSection.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+            
+            fileUploadSection.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+            });
+            
+            fileUploadSection.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                if (e.dataTransfer.files.length > 0) {
+                    handleFileUpload(e.dataTransfer.files[0]);
+                }
+            });
+        }
+
+        // Manejar carga de archivo JSON
+        function handleFileUpload(file) {
+            if (file.type !== 'application/json') {
+                showStatus('Por favor, selecciona un archivo JSON válido', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const jsonData = JSON.parse(e.target.result);
+                    
+                    // Verificar que sea un array
+                    if (!Array.isArray(jsonData)) {
+                        throw new Error('El archivo JSON debe contener un array de libros');
+                    }
+                    
+                    libros = jsonData;
+                    renderLibros();
+                    updateJsonOutput();
+                    
+                    document.getElementById('file-info').innerHTML = `
+                        <strong>Archivo cargado:</strong> ${file.name}<br>
+                        <strong>Libros:</strong> ${libros.length}
+                    `;
+                    
+                    showStatus(`Archivo "${file.name}" cargado correctamente. ${libros.length} libros encontrados.`, 'success');
+                    
+                } catch (error) {
+                    showStatus(`Error al cargar el archivo: ${error.message}`, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Cargar configuración guardada
+        function loadSavedConfig() {
+            const savedConfig = localStorage.getItem('githubConfig');
+            const savedToken = localStorage.getItem('githubToken');
+            const savedUrl = localStorage.getItem('githubUrl');
+            
+            if (savedConfig) {
+                CONFIG = JSON.parse(savedConfig);
+                document.getElementById('repo-owner').textContent = CONFIG.owner;
+                document.getElementById('repo-name').textContent = CONFIG.repo;
+                document.getElementById('repo-file').textContent = CONFIG.filePath;
+                document.getElementById('repo-details').style.display = 'block';
+                
+                document.getElementById('detected-repo').textContent = `${CONFIG.owner}/${CONFIG.repo}`;
+                document.getElementById('detected-file').textContent = CONFIG.filePath;
+                document.getElementById('auto-config').style.display = 'block';
+            }
+            
+            if (savedUrl) {
+                document.getElementById('github-url').value = savedUrl;
+            }
+            
+            if (savedToken) {
+                document.getElementById('github-token').value = savedToken;
+                githubToken = savedToken;
+            }
+        }
+
+        // Guardar configuración
+        function saveConfig() {
+            localStorage.setItem('githubConfig', JSON.stringify(CONFIG));
+            localStorage.setItem('githubUrl', document.getElementById('github-url').value);
+            localStorage.setItem('githubToken', githubToken);
+        }
+
+        // Probar conexión con GitHub
+        async function testConnection() {
+            githubToken = document.getElementById('github-token').value;
+            
+            if (!githubToken) {
+                showStatus('Por favor, ingresa tu token de GitHub', 'error');
+                return;
+            }
+            
+            if (!CONFIG.owner || !CONFIG.repo) {
+                showStatus('Primero detecta la configuración desde la URL', 'error');
+                return;
+            }
+            
+            try {
+                showStatus('Probando conexión con GitHub...', 'success');
+                
+                // Probar acceso al repositorio
+                const repoResponse = await fetch(`https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}`, {
+                    headers: {
+                        'Authorization': `token ${githubToken}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
+                });
+                
+                if (!repoResponse.ok) {
+                    if (repoResponse.status === 404) {
+                        throw new Error('Repositorio no encontrado. Verifica que el repositorio exista y sea público.');
+                    } else if (repoResponse.status === 403) {
+                        throw new Error('Token sin permisos suficientes. Asegúrate de que el token tenga permisos "repo".');
+                    } else if (repoResponse.status === 401) {
+                        throw new Error('Token inválido o expirado. Genera un nuevo token.');
+                    } else {
+                        throw new Error(`Error ${repoResponse.status}: ${repoResponse.statusText}`);
+                    }
+                }
+                
+                const repoData = await repoResponse.json();
+                document.getElementById('connection-status').textContent = 'Conectado ✓';
+                document.getElementById('connection-status').style.color = 'green';
+                
+                showStatus('✅ Conexión exitosa con GitHub. Puedes cargar y guardar archivos.', 'success');
+                
+            } catch (error) {
+                document.getElementById('connection-status').textContent = 'Error de conexión';
+                document.getElementById('connection-status').style.color = 'red';
+                showStatus(`❌ Error de conexión: ${error.message}`, 'error');
+            }
+        }
+
+        // Cargar JSON desde GitHub
+        async function loadFromGitHub() {
+            githubToken = document.getElementById('github-token').value;
+            
+            if (!githubToken) {
+                showStatus('Por favor, ingresa tu token de GitHub', 'error');
+                return;
+            }
+            
+            if (!CONFIG.owner || !CONFIG.repo) {
+                showStatus('Primero detecta la configuración desde la URL', 'error');
+                return;
+            }
+            
+            try {
+                showStatus('Cargando archivo desde GitHub...', 'success');
+                
+                // Guardar la configuración
+                saveConfig();
+                
+                // Obtener el contenido del archivo
+                const fileResponse = await fetch(`https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${CONFIG.filePath}`, {
+                    headers: {
+                        'Authorization': `token ${githubToken}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
+                });
+                
+                if (!fileResponse.ok) {
+                    if (fileResponse.status === 404) {
+                        showStatus('El archivo no existe. Se creará uno nuevo al guardar.', 'warning');
+                        libros = [];
+                        renderLibros();
+                        updateJsonOutput();
+                        return;
+                    } else if (fileResponse.status === 403) {
+                        throw new Error('Token sin permisos de lectura. Verifica los permisos del token.');
+                    } else {
+                        throw new Error(`Error ${fileResponse.status}: ${fileResponse.statusText}`);
+                    }
+                }
+                
+                const fileData = await fileResponse.json();
+                
+                // Decodificar el contenido (está en base64)
+                const content = decodeURIComponent(escape(atob(fileData.content)));
+                const jsonData = JSON.parse(content);
+                
+                // Verificar que sea un array
+                if (!Array.isArray(jsonData)) {
+                    throw new Error('El JSON debe contener un array de libros');
+                }
+                
+                libros = jsonData;
+                currentFileSha = fileData.sha;
+                
+                document.getElementById('file-sha').textContent = currentFileSha.substring(0, 8) + '...';
+                document.getElementById('connection-status').textContent = 'Conectado ✓';
+                document.getElementById('connection-status').style.color = 'green';
+                
+                renderLibros();
+                updateJsonOutput();
+                
+                showStatus('Archivo cargado correctamente desde GitHub', 'success');
+            } catch (error) {
+                console.error('Error al cargar el archivo:', error);
+                showStatus(`Error al cargar el archivo: ${error.message}`, 'error');
+            }
+        }
+
+        // Guardar JSON en GitHub
+        async function saveToGitHub() {
+            githubToken = document.getElementById('github-token').value;
+            
+            if (!githubToken) {
+                showStatus('Primero debes ingresar tu token de GitHub', 'error');
+                return;
+            }
+            
+            if (!CONFIG.owner || !CONFIG.repo) {
+                showStatus('Primero detecta la configuración desde la URL', 'error');
+                return;
+            }
+            
+            try {
+                showStatus('Guardando en GitHub...', 'success');
+                
+                // Guardar la configuración
+                saveConfig();
+                
+                // Codificación CORRECTA para tildes y caracteres especiales
+                const content = JSON.stringify(libros, null, 2);
+                const encodedContent = btoa(unescape(encodeURIComponent(content)));
+                
+                // Preparar los datos para la API
+                const putData = {
+                    message: `Actualizar libros - ${new Date().toLocaleString()}`,
+                    content: encodedContent,
+                    sha: currentFileSha || undefined
+                };
+                
+                // Realizar la solicitud PUT para crear/actualizar el archivo
+                const saveResponse = await fetch(`https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${CONFIG.filePath}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `token ${githubToken}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(putData)
+                });
+                
+                if (!saveResponse.ok) {
+                    let errorMessage = `Error ${saveResponse.status}: ${saveResponse.statusText}`;
+                    
+                    if (saveResponse.status === 403) {
+                        const responseText = await saveResponse.text();
+                        if (responseText.includes('rate limit')) {
+                            errorMessage = 'Límite de API excedido. Espera unos minutos.';
+                        } else if (responseText.includes('permission')) {
+                            errorMessage = 'Permisos insuficientes. El token necesita permisos de escritura (repo).';
+                        } else {
+                            errorMessage = 'Acceso denegado. Verifica que el token tenga los permisos correctos.';
+                        }
+                    } else if (saveResponse.status === 409) {
+                        errorMessage = 'Conflicto: El archivo fue modificado. Recarga y vuelve a intentar.';
+                    }
+                    
+                    throw new Error(errorMessage);
+                }
+                
+                const saveData = await saveResponse.json();
+                currentFileSha = saveData.content.sha;
+                
+                document.getElementById('file-sha').textContent = currentFileSha.substring(0, 8) + '...';
+                
+                showStatus('✅ Archivo guardado correctamente en GitHub', 'success');
+            } catch (error) {
+                console.error('Error al guardar en GitHub:', error);
+                showStatus(`❌ Error al guardar en GitHub: ${error.message}`, 'error');
+            }
+        }
+
+        // Limpiar todos los datos
+        function clearAllData() {
+            if (confirm('¿Estás seguro de que quieres limpiar todos los libros? Esta acción no se puede deshacer.')) {
+                libros = [];
+                renderLibros();
+                updateJsonOutput();
+                document.getElementById('file-info').innerHTML = '';
+                showStatus('Todos los datos han sido limpiados', 'success');
+            }
+        }
+
+        // Mostrar mensaje de estado
+        function showStatus(message, type) {
+            const statusMessage = document.getElementById('status-message');
+            statusMessage.textContent = message;
+            statusMessage.className = 'status-message';
+            statusMessage.classList.add(`status-${type}`);
+            statusMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        // Agregar un nuevo libro
+        function addLibro() {
+            const id = parseInt(document.getElementById('id').value);
+            const nivel = document.getElementById('nivel').value;
+            const titulo = document.getElementById('titulo').value;
+            const descripcion = document.getElementById('descripcion').value;
+            const archivo = document.getElementById('archivo').value;
+            const preview = document.getElementById('preview').value;
+            
+            // Validar campos requeridos
+            if (!id || !nivel || !titulo || !descripcion || !archivo || !preview) {
+                showStatus('Por favor, completa todos los campos requeridos', 'error');
+                return;
+            }
+            
+            // Verificar si el ID ya existe
+            if (libros.some(libro => libro.id === id)) {
+                showStatus('El ID ya existe. Por favor, usa un ID diferente.', 'error');
+                return;
+            }
+            
+            // Crear el objeto de libro
+            const newLibro = {
+                id: id,
+                nivel: nivel,
+                titulo: titulo,
+                descripcion: descripcion,
+                archivo: archivo,
+                preview: preview
+            };
+            
+            // Agregar a la lista
+            libros.push(newLibro);
+            
+            // Ordenar por ID
+            libros.sort((a, b) => a.id - b.id);
+            
+            // Actualizar la vista
+            renderLibros();
+            updateJsonOutput();
+            
+            // Limpiar el formulario
+            resetFormFields();
+            
+            showStatus('Libro agregado correctamente', 'success');
+        }
+
+        // Actualizar un libro
+        function updateLibro() {
+            const index = parseInt(document.getElementById('edit-index').value);
+            const id = parseInt(document.getElementById('id').value);
+            const nivel = document.getElementById('nivel').value;
+            const titulo = document.getElementById('titulo').value;
+            const descripcion = document.getElementById('descripcion').value;
+            const archivo = document.getElementById('archivo').value;
+            const preview = document.getElementById('preview').value;
+            
+            // Validar campos requeridos
+            if (!id || !nivel || !titulo || !descripcion || !archivo || !preview) {
+                showStatus('Por favor, completa todos los campos requeridos', 'error');
+                return;
+            }
+            
+            // Verificar si el ID ya existe (excluyendo el libro actual)
+            if (libros.some((libro, i) => i !== index && libro.id === id)) {
+                showStatus('El ID ya existe. Por favor, usa un ID diferente.', 'error');
+                return;
+            }
+            
+            // Actualizar el libro
+            libros[index] = {
+                id: id,
+                nivel: nivel,
+                titulo: titulo,
+                descripcion: descripcion,
+                archivo: archivo,
+                preview: preview
+            };
+            
+            // Ordenar por ID
+            libros.sort((a, b) => a.id - b.id);
+            
+            // Actualizar la vista
+            renderLibros();
+            updateJsonOutput();
+            
+            // Salir del modo edición
+            cancelEdit();
+            
+            showStatus('Libro actualizado correctamente', 'success');
+        }
+
+        // Cancelar la edición
+        function cancelEdit() {
+            isEditing = false;
+            currentEditIndex = null;
+            document.getElementById('submit-btn').textContent = 'Agregar Libro';
+            document.getElementById('cancel-edit').style.display = 'none';
+            resetFormFields();
+        }
+
+        // Renderizar la lista de libros
+        function renderLibros() {
+            const librosList = document.getElementById('libros-list');
+            librosList.innerHTML = '';
+            
+            if (libros.length === 0) {
+                librosList.innerHTML = '<p>No hay libros cargados. Usa una de las opciones de arriba para cargar datos.</p>';
+                return;
+            }
+            
+            libros.forEach((libro, index) => {
+                const libroElement = document.createElement('div');
+                libroElement.className = 'libro-item';
+                libroElement.innerHTML = `
+                    <h3>${libro.titulo} <span class="nivel-badge">${libro.nivel}</span></h3>
+                    <p><strong>ID:</strong> ${libro.id}</p>
+                    <p><strong>Descripción:</strong> ${libro.descripcion}</p>
+                    <p><strong>Archivo PDF:</strong> ${libro.archivo}</p>
+                    <p><strong>Vista previa:</strong> ${libro.preview}</p>
+                    <div style="margin-top: 10px;">
+                        <button class="btn btn-warning" onclick="editLibro(${index})">Editar</button>
+                        <button class="btn btn-danger" onclick="deleteLibro(${index})">Eliminar</button>
+                    </div>
+                `;
+                librosList.appendChild(libroElement);
+            });
+        }
+
+        // Actualizar la salida JSON
+        function updateJsonOutput() {
+            const jsonOutput = document.getElementById('json-output');
+            jsonOutput.textContent = JSON.stringify(libros, null, 2);
+        }
+
+        // Copiar JSON al portapapeles
+        function copyJsonToClipboard() {
+            const jsonOutput = document.getElementById('json-output');
+            const textArea = document.createElement('textarea');
+            textArea.value = jsonOutput.textContent;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            showStatus('JSON copiado al portapapeles', 'success');
+        }
+
+        // Descargar JSON como archivo
+        function downloadJson() {
+            const jsonString = JSON.stringify(libros, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'libros.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showStatus('JSON descargado correctamente', 'success');
+        }
+
+        // Limpiar campos del formulario
+        function resetFormFields() {
+            document.getElementById('libro-form').reset();
+            
+            // Si estábamos editando, cancelar la edición
+            if (isEditing) {
+                cancelEdit();
+            }
+        }
+    </script>
+</body>
+</html>
